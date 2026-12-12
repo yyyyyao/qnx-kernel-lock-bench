@@ -25,3 +25,13 @@ no kernel), 3 pthread_create/join, 4 MsgSendPulse, 5 MsgSend/Reply,
 Run benchmark during capture, stop with SIGINT. Analyze SEND/REPLY/READY/
 IRQ time decomposition; correlate stalls with independent kernel-call load.
 Check hypervisor partition / physical core sharing first on DRIVE OS.
+
+## Canary + health/headroom report
+    qcc -Vgcc_ntoaarch64le -O2 -o canary canary.c
+    ./canary 10 1000 > base.csv    # idle system
+    ./canary 10 1000 > load.csv    # alongside real load
+    python3 health_report.py base.csv load.csv sweep.csv
+Outputs p99 inflation, rho (kernel occupancy) range + headroom %, signal
+(blue/yellow/red), per-mode scaling efficiency, and a one-line explanation.
+See HEALTH-ja.md / METRICS-ja.md. analyze_sweep.py reads sweep.csv
+(run_sweep.sh stdout; env info goes to stderr).
